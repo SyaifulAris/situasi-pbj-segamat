@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://server.arcgisonline.com https://tile.openstreetmap.org; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
+<title>Situasi PBJ Segamat</title>
+<meta name="description" content="Dashboard situasi penyakit berjangkit Daerah Segamat. Linelisting diproses dalam peranti sahaja.">
+<meta name="theme-color" content="#0F3D4A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PBJ Segamat">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/ikon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="lib/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="atas"><div class="bar">
+  <img src="icons/ikon-192.png" alt="" width="38" height="38">
+  <div class="nama"><h1>Situasi PBJ Segamat</h1><p id="status">Tiada data dimuatkan</p></div>
+  <button id="pasang" class="butang kecil" type="button" hidden>Pasang</button>
+</div></header>
+<nav class="nav" aria-label="Menu utama">
+  <a href="#dashboard" data-tab="dashboard"><svg viewBox="0 0 24 24"><path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 8h6V4h-6z"/></svg>Dashboard</a>
+  <a href="#graf" data-tab="graf"><svg viewBox="0 0 24 24"><path d="M4 20h16M6 17v-5M11 17V6M16 17v-8"/></svg>Graf</a>
+  <a href="#peta" data-tab="peta"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg>Peta</a>
+  <a href="#kes" data-tab="kes"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Kes</a>
+  <a href="#kongsi" data-tab="kongsi"><svg viewBox="0 0 24 24"><path d="M4 20l1.4-4A8 8 0 1 1 8.5 19z"/></svg>WhatsApp</a>
+  <a href="#data" data-tab="data"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Kemas kini</a>
+</nav>
+<main>
+  <section id="t-dashboard" hidden></section>
+  <section id="t-graf" hidden></section>
+  <section id="t-peta" hidden>
+    <div class="kad pilih2">
+      <label>Penyakit<select id="p-sakit"></select></label>
+      <label>Tempoh<select id="p-masa"></select></label>
+      <label>Kawasan<select id="p-mukim"></select></label>
+      <label class="cek"><input type="checkbox" id="p-sat"> Imej satelit</label>
+    </div>
+    <div class="petawrap"><div id="peta"></div><div id="p-sisi" class="kad"></div></div>
+  </section>
+  <section id="t-kes" hidden></section>
+  <section id="t-kongsi" hidden></section>
+  <section id="t-data" hidden>
+    <div class="kad">
+      <h2>Kemas kini mingguan</h2>
+      <p>Masukkan <b>keempat-empat fail</b> bagi minggu yang sama. Dashboard hanya boleh dijana selepas semua fail lengkap. Fail boleh dipilih serentak; jenisnya dikenal pasti secara automatik.</p>
+      <label class="seret" id="seret"><b>Pilih fail atau seret ke sini</b><span>4 fail .xlsx</span><input type="file" id="fail" accept=".xlsx" multiple></label>
+      <ul class="slot" id="slot"></ul>
+      <button class="butang utama lebar" id="jana" type="button" disabled>Jana dashboard</button>
+      <p class="mesej" id="mesej" role="status" aria-live="polite"></p>
+    </div>
+    <div id="semak"></div>
+    <div class="kad"><h2>Pasang sebagai aplikasi</h2>
+      <p><b>Windows (Edge / Chrome):</b> tekan <b>Pasang</b> di bahagian atas, atau ikon pasang di hujung bar alamat.</p>
+      <p><b>Android (Chrome):</b> menu ⋮ → <i>Install app</i> / <i>Add to Home screen</i>.</p>
+      <p><b>iPhone / iPad (Safari):</b> butang Kongsi → <i>Add to Home Screen</i>.</p>
+      <p class="kecil">Setiap peranti menyimpan datanya sendiri, jadi 4 fail perlu dimasukkan pada setiap peranti yang digunakan.</p></div>
+    <div class="kad"><h2>Privasi</h2><ul>
+      <li>Fail diproses dalam peranti ini sahaja. Tiada data dihantar ke GitHub atau mana-mana pelayan.</li>
+      <li>Nama, No. K/P dan No. telefon tidak disimpan. Alamat disimpan dalam peranti untuk pautan peta.</li>
+      <li>Apabila butang Google Maps ditekan, alamat kes itu sahaja dihantar kepada Google, tanpa nama atau diagnosis.</li>
+      <li>Alamat kes HIV, AIDS dan STI disembunyikan sehingga anda menekan “Tunjuk alamat”.</li>
+      <li>Ringkasan WhatsApp mengandungi angka sahaja, tanpa alamat atau butiran individu.</li></ul>
+      <button class="butang bahaya" id="padam" type="button">Padam semua data dalam peranti ini</button></div>
+    <p class="kecil tengah">Versi 1.0.0 · Unit CDC, PKD Segamat</p>
+  </section>
+</main>
+<div id="toast" role="status" hidden></div>
+<script src="lib/leaflet/leaflet.js"></script>
+<script src="lib/read-excel-file.min.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
